@@ -1,0 +1,38 @@
+alias: 📆 Promemoria calendario su Telegram 📒
+description: >-
+  Avvisa su Telegram 1 ora, 1 giorno o 2 giorni prima degli eventi creati dal
+  popup
+triggers:
+  - trigger: calendar
+    entity_id: calendar.calendario
+    event: start
+    offset: '-1:0:0'
+    id: '60'
+  - trigger: calendar
+    entity_id: calendar.calendario
+    event: start
+    offset: '-24:0:0'
+    id: '1440'
+  - trigger: calendar
+    entity_id: calendar.calendario
+    event: start
+    offset: '-48:0:0'
+    id: '2880'
+conditions:
+  - condition: template
+    value_template: >-
+      {{ ('[avvisa:' ~ trigger.id ~ ']') in (trigger.calendar_event.description
+      | default('', true)) }}
+actions:
+  - action: telegram_bot.send_message
+    data:
+      # SOSTITUISCI con l'ID del tuo gruppo o della tua chat Telegram
+      entity_id: -100XXXXXXXXXX
+      title: ⏰ *Promemoria*
+      message: >-
+        {% set q = {'60': 'tra 1 ora', '1440': 'domani', '2880': 'tra 2 giorni'}
+        %} {{ trigger.calendar_event.summary }} — {{ q[trigger.id] }} {% if
+        trigger.calendar_event.location %}📍 {{ trigger.calendar_event.location
+        }}{% endif %}
+mode: parallel
+max: 20

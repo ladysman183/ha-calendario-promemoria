@@ -1,0 +1,76 @@
+alias: Crea promemoria
+description: >-
+  Crea un evento nel calendario locale. Viene chiamato dal pulsante Salva dei
+  popup delle card. I tag [avvisa:60], [avvisa:1440], [avvisa:2880] nella
+  descrizione dicono all'automazione Telegram quando avvisare.
+mode: queued
+fields:
+  titolo:
+    name: Titolo
+    required: true
+    selector:
+      text: {}
+  data:
+    name: Data
+    selector:
+      date: {}
+  ora:
+    name: Ora
+    selector:
+      time: {}
+  durata:
+    name: Durata (minuti)
+    selector:
+      text: {}
+  tutto_il_giorno:
+    name: Tutto il giorno
+    selector:
+      boolean: {}
+  anticipo:
+    name: Avvisami
+    selector:
+      select:
+        multiple: true
+        options:
+          - '60'
+          - '1440'
+          - '2880'
+  luogo:
+    name: Luogo
+    selector:
+      text: {}
+  note:
+    name: Note
+    selector:
+      text:
+        multiline: true
+sequence:
+  - variables:
+      giorno: "{{ data if data else now().strftime('%Y-%m-%d') }}"
+      tag: "{% for a in (anticipo | default([], true)) %}[avvisa:{{ a }}]{% endfor %}"
+      descr: "{{ ((note | default('', true)) ~ ' ' ~ tag) | trim }}"
+      inizio: "{{ giorno ~ ' ' ~ (ora if ora else '09:00:00') }}"
+  - choose:
+      - conditions:
+          - condition: template
+            value_template: "{{ tutto_il_giorno | default(false) | bool(false) }}"
+        sequence:
+          - action: calendar.create_event
+            target:
+              entity_id: calendar.calendario
+            data:
+              summary: "{{ titolo }}"
+              start_date: "{{ giorno }}"
+              end_date: "{{ (as_datetime(giorno) + timedelta(days=1)).strftime('%Y-%m-%d') }}"
+              location: "{{ luogo | default('', true) }}"
+              description: "{{ descr }}"
+    default:
+      - action: calendar.create_event
+        target:
+          entity_id: calendar.calendario
+        data:
+          summary: "{{ titolo }}"
+          start_date_time: "{{ inizio }}"
+          end_date_time: "{{ (strptime(inizio, '%Y-%m-%d %H:%M:%S') + timedelta(minutes=(durata | int(60)))).strftime('%Y-%m-%d %H:%M:%S') }}"
+          location: "{{ luogo | default('', true) }}"
+          description: "{{ descr }}"
