@@ -1,0 +1,594 @@
+type: custom:mushroom-template-card
+primary: Calendario A
+secondary: '{{ state_attr(''calendar.calendario'', ''message'') or ''Eventi ed Impegni'' }}'
+icon: mdi:calendar-month
+icon_color: orange
+tap_action:
+  action: fire-dom-event
+  browser_mod:
+    service: browser_mod.popup
+    data:
+      title: Calendario
+      size: wide
+      dismissable: true
+      style: |
+        --popup-border-radius: 28px;
+        --primary-text-color: #fff;
+        --secondary-text-color: #cfd8dc;
+      card_mod:
+        style:
+          ha-dialog$: |
+            :host {
+              --ha-dialog-surface-background: rgba(38,40,46,.96);
+              --ha-card-background: transparent;
+              --mdc-theme-surface: rgba(38,40,46,.96);
+              --popup-background-color: rgba(38,40,46,.96);
+              --primary-text-color: #fff;
+              --secondary-text-color: #cfd8dc;
+              --ha-dialog-scrim-backdrop-filter: blur(8px);
+              color: #fff;
+            }
+            .mdc-dialog__surface, .mdc-dialog .mdc-dialog__surface {
+              background-color: rgba(38,40,46,.96) !important;
+            }
+      content:
+        type: vertical-stack
+        cards:
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:mushroom-template-card
+                primary: ＋ Nuovo promemoria
+                layout: vertical
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      title: 🔔 Nuovo promemoria
+                      tag: dettaglio
+                      dismiss_icon: mdi:chevron-left
+                      size: normal
+                      dismissable: true
+                      left_button: Annulla
+                      right_button: Salva promemoria
+                      right_button_action:
+                        service: script.crea_promemoria
+                      style: |
+                        --popup-border-radius: 28px;
+                        --popup-background-color: rgb(38,40,46);
+                        --ha-dialog-surface-background: rgb(38,40,46);
+                        --mdc-theme-surface: rgb(38,40,46);
+                        --card-background-color: rgb(38,40,46);
+                        --primary-text-color: #ffffff;
+                        --secondary-text-color: #d7dde2;
+                        --ha-color-text-secondary: #d7dde2;
+                        --wa-color-text-normal: #ffffff;
+                        --wa-form-control-value-color: #ffffff;
+                        --wa-form-control-placeholder-color: #b8c2c9;
+                        --wa-color-surface-raised: rgb(52,55,62);
+                        --ha-color-form-background: rgb(72,76,84);
+                        --ha-color-form-background-hover: rgb(84,88,97);
+                        --ha-color-form-background-disabled: rgb(55,58,64);
+                        --mdc-text-field-fill-color: rgb(72,76,84);
+                        --mdc-text-field-ink-color: #ffffff;
+                        --mdc-text-field-label-ink-color: #e8eaed;
+                        --mdc-text-field-idle-line-color: #9aa5ad;
+                        --mdc-select-fill-color: rgb(72,76,84);
+                        --mdc-select-ink-color: #ffffff;
+                        --mdc-select-label-ink-color: #e8eaed;
+                        --mdc-select-dropdown-icon-color: #ffffff;
+                        --mdc-select-container-color: rgb(52,55,62);
+                        --input-fill-color: rgb(72,76,84);
+                        --input-ink-color: #ffffff;
+                        --input-label-ink-color: #e8eaed;
+                        --input-idle-line-color: #9aa5ad;
+                        --divider-color: rgba(255,255,255,.2);
+                        --primary-color: #ff9800;
+                        --mdc-theme-primary: #ff9800;
+                      card_mod:
+                        style:
+                          ha-dialog$: >
+                            :host {
+                              --ha-dialog-surface-background: rgb(38,40,46);
+                              --mdc-theme-surface: rgb(38,40,46);
+                              --primary-text-color: #ffffff;
+                              --secondary-text-color: #d7dde2;
+                              --ha-color-form-background: rgb(72,76,84);
+                              --ha-color-form-background-hover: rgb(84,88,97);
+                              --wa-form-control-value-color: #ffffff;
+                              --wa-color-surface-raised: rgb(52,55,62);
+                              --primary-color: #ff9800;
+                              --mdc-theme-primary: #ff9800;
+                              color: #ffffff;
+                            }
+
+                            .mdc-dialog__surface, .mdc-dialog
+                            .mdc-dialog__surface {
+                              background: linear-gradient(160deg, rgba(255,152,0,.18), rgba(34,36,42,.97) 45%) !important;
+                              border: 1px solid rgba(255,152,0,.45) !important;
+                              box-shadow: 0 0 44px rgba(255,152,0,.28) !important;
+                            }
+                      content:
+                        - name: titolo
+                          label: Titolo
+                          required: true
+                          selector:
+                            text: {}
+                        - name: data
+                          label: Data (se vuota, oggi)
+                          selector:
+                            date: {}
+                        - name: ora
+                          label: Ora
+                          default: '09:00:00'
+                          selector:
+                            time: {}
+                        - name: durata
+                          label: Durata
+                          default: '60'
+                          selector:
+                            select:
+                              options:
+                                - value: '15'
+                                  label: 15 minuti
+                                - value: '30'
+                                  label: 30 minuti
+                                - value: '60'
+                                  label: 1 ora
+                                - value: '90'
+                                  label: 1 ora e 30
+                                - value: '120'
+                                  label: 2 ore
+                                - value: '180'
+                                  label: 3 ore
+                        - name: tutto_il_giorno
+                          label: Tutto il giorno
+                          default: false
+                          selector:
+                            boolean: {}
+                        - name: anticipo
+                          label: Avvisami
+                          default:
+                            - '60'
+                          selector:
+                            select:
+                              multiple: true
+                              options:
+                                - value: '60'
+                                  label: 1 ora prima
+                                - value: '1440'
+                                  label: 1 giorno prima
+                                - value: '2880'
+                                  label: 2 giorni prima
+                        - name: luogo
+                          label: Luogo (facoltativo)
+                          selector:
+                            text: {}
+                        - name: note
+                          label: Note (facoltative)
+                          selector:
+                            text:
+                              multiline: true
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: linear-gradient(135deg, #ffb74d, #f57c00) !important;
+                      border: none !important;
+                      border-radius: 999px;
+                      box-shadow: 0 0 16px rgba(255,152,0,.55);
+                      --card-primary-color: #1a1200;
+                      --card-primary-font-size: 14px;
+                      --card-primary-font-weight: 700;
+                      min-height: 44px;
+                    }
+              - type: custom:mushroom-template-card
+                primary: ✏️ Modifica
+                layout: vertical
+                tap_action:
+                  action: fire-dom-event
+                  browser_mod:
+                    service: browser_mod.popup
+                    data:
+                      title: ✏️ Modifica o elimina
+                      tag: dettaglio
+                      dismiss_icon: mdi:chevron-left
+                      size: wide
+                      dismissable: true
+                      style: |
+                        --popup-border-radius: 28px;
+                        --primary-text-color: #fff;
+                        --secondary-text-color: #cfd8dc;
+                        --primary-color: #ff9800;
+                        --mdc-theme-primary: #ff9800;
+                      card_mod:
+                        style:
+                          ha-dialog$: >
+                            :host {
+                              --ha-dialog-surface-background: rgba(38,40,46,.96);
+                              --ha-card-background: transparent;
+                              --mdc-theme-surface: rgba(38,40,46,.96);
+                              --popup-background-color: rgba(38,40,46,.96);
+                              --primary-text-color: #fff;
+                              --secondary-text-color: #cfd8dc;
+                              --primary-color: #ff9800;
+                              --mdc-theme-primary: #ff9800;
+                              --ha-dialog-scrim-backdrop-filter: blur(8px);
+                              color: #fff;
+                            }
+
+                            .mdc-dialog__surface, .mdc-dialog
+                            .mdc-dialog__surface {
+                              background-color: rgba(38,40,46,.96) !important;
+                            }
+                      content:
+                        type: vertical-stack
+                        cards:
+                          - type: markdown
+                            content: >-
+                              Tocca un evento per **modificarlo** o
+                              **eliminarlo**. Con la ‹ in alto torni al
+                              calendario.
+                            card_mod:
+                              style: >
+                                ha-card { background: none; box-shadow: none;
+                                border: none; }
+
+                                ha-markdown { color: #ffe0b2; }
+                          - type: calendar
+                            initial_view: dayGridMonth
+                            entities:
+                              - calendar.calendario
+                            card_mod:
+                              style:
+                                .: >
+                                  ha-card { background: rgba(255,255,255,.06);
+                                  border: 1px solid rgba(255,152,0,.3);
+                                  border-radius: 22px; box-shadow: none;
+                                  padding: 6px; }
+                                ha-full-calendar$: >
+                                  .fc { --fc-border-color: rgba(255,255,255,.08)
+                                  !important; --fc-page-bg-color: transparent
+                                  !important; --fc-neutral-bg-color: transparent
+                                  !important; --fc-today-bg-color:
+                                  rgba(255,152,0,.14) !important; }
+
+                                  .header h1 { color: #ffb74d; font-weight: 700;
+                                  text-transform: capitalize; }
+
+                                  ha-icon-button-prev, ha-icon-button-next {
+                                  color: #ffb74d; }
+
+                                  mwc-button, ha-button { --mdc-theme-primary:
+                                  #ffb74d; }
+
+                                  .fc-col-header-cell-cushion,
+                                  .fc-daygrid-day-number { color: #fff
+                                  !important; text-decoration: none !important;
+                                  }
+
+                                  .fc-daygrid-event, .fc-daygrid-dot-event
+                                  .fc-event-title, .fc-event-time { color: #fff
+                                  !important; }
+
+                                  .fc-daygrid-block-event { background: #f57c00
+                                  !important; border: none !important;
+                                  border-radius: 8px !important; }
+
+                                  .fc-daygrid-event-dot { border-color: #ffb74d
+                                  !important; }
+                card_mod:
+                  style: |
+                    ha-card {
+                      background: rgba(255,152,0,.14) !important;
+                      border: 1px solid rgba(255,152,0,.65) !important;
+                      border-radius: 999px;
+                      --card-primary-color: #ffd180;
+                      --card-primary-font-size: 14px;
+                      --card-primary-font-weight: 700;
+                      min-height: 44px;
+                    }
+          - type: custom:button-card
+            entity: counter.calendario_refresh
+            triggers_update:
+              - calendar.calendario
+            show_icon: false
+            show_name: false
+            show_state: false
+            show_label: false
+            tap_action:
+              action: none
+            styles:
+              card:
+                - background: >-
+                    linear-gradient(160deg, rgba(255,152,0,.12),
+                    rgba(255,255,255,.04) 50%)
+                - border: 1px solid rgba(255,152,0,.3)
+                - border-radius: 26px
+                - padding: 18px
+                - color: '#fff'
+              grid:
+                - grid-template-areas: '"body"'
+              custom_fields:
+                body:
+                  - justify-self: stretch
+                  - text-align: left
+            custom_fields:
+              body: |
+                [[[
+                  try {
+                    const cnt = states['counter.calendario_refresh'];
+                    if (!cnt) return `<div style="padding:20px;text-align:center">Manca l'helper <b>counter.calendario_refresh</b>.</div>`;
+                    const ENT = 'calendar.calendario';
+                    const pad = n => String(n).padStart(2, '0');
+                    const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+                    const esc = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+                    const P = s => { s = String(s || ''); if (s.length <= 10) { const a = s.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); } return new Date(s.replace(' ', 'T')); };
+                    const hm = d => d.toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit'});
+                    const sod = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                    const isoOf = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+                    const norm = list => (list || []).map(e => { const sS = (e.start && (e.start.dateTime || e.start.date)) || ''; const eS = (e.end && (e.end.dateTime || e.end.date)) || ''; const s = P(sS); let en = P(eS); if (isNaN(en) || en <= s) en = new Date(s.getTime() + 60000); return {t: e.summary || 'Evento', s: s, e: en, ad: sS.length <= 10, loc: e.location || '', desc: e.description || '', uid: e.uid || '', rid: e.recurrence_id || ''}; }).filter(x => !isNaN(x.s)).sort((a, b) => a.s - b.s);
+                    const dayEv = iso => { const a = new Date(iso + 'T00:00:00'); const b = new Date(a.getFullYear(), a.getMonth(), a.getDate() + 1); return norm(window.__calEv ? window.__calEv.list : []).filter(x => x.s < b && x.e > a); };
+                    const deepAll = sel => { const out = []; const v = r => { r.querySelectorAll(sel).forEach(e => out.push(e)); r.querySelectorAll('*').forEach(x => { if (x.shadowRoot) v(x.shadowRoot); }); }; v(document); return out; };
+                    const dlgOf = n => { let c = n, g = 0; while (c && g++ < 100) { if (c.nodeType === 1 && /dialog|popup/i.test(c.tagName)) return c; c = c.parentNode || c.host || null; } return null; };
+
+                    const FSTY = '--popup-border-radius: 28px; --popup-background-color: rgb(38,40,46); --ha-dialog-surface-background: rgb(38,40,46); --mdc-theme-surface: rgb(38,40,46); --card-background-color: rgb(38,40,46); --primary-text-color: #ffffff; --secondary-text-color: #d7dde2; --ha-color-text-secondary: #d7dde2; --wa-color-text-normal: #ffffff; --wa-form-control-value-color: #ffffff; --wa-form-control-placeholder-color: #b8c2c9; --wa-color-surface-raised: rgb(52,55,62); --ha-color-form-background: rgb(72,76,84); --ha-color-form-background-hover: rgb(84,88,97); --ha-color-form-background-disabled: rgb(55,58,64); --mdc-text-field-fill-color: rgb(72,76,84); --mdc-text-field-ink-color: #ffffff; --mdc-text-field-label-ink-color: #e8eaed; --mdc-text-field-idle-line-color: #9aa5ad; --mdc-select-fill-color: rgb(72,76,84); --mdc-select-ink-color: #ffffff; --mdc-select-label-ink-color: #e8eaed; --mdc-select-dropdown-icon-color: #ffffff; --mdc-select-container-color: rgb(52,55,62); --input-fill-color: rgb(72,76,84); --input-ink-color: #ffffff; --input-label-ink-color: #e8eaed; --input-idle-line-color: #9aa5ad; --divider-color: rgba(255,255,255,.2); --primary-color: #ff9800; --mdc-theme-primary: #ff9800;';
+                    const FDLG = ':host { --ha-dialog-surface-background: rgb(38,40,46); --mdc-theme-surface: rgb(38,40,46); --primary-text-color: #ffffff; --secondary-text-color: #d7dde2; --ha-color-form-background: rgb(72,76,84); --ha-color-form-background-hover: rgb(84,88,97); --wa-form-control-value-color: #ffffff; --wa-color-surface-raised: rgb(52,55,62); --primary-color: #ff9800; --mdc-theme-primary: #ff9800; color: #ffffff; } .mdc-dialog__surface, .mdc-dialog .mdc-dialog__surface { background: linear-gradient(160deg, rgba(255,152,0,.18), rgba(34,36,42,.97) 45%) !important; border: 1px solid rgba(255,152,0,.45) !important; box-shadow: 0 0 44px rgba(255,152,0,.28) !important; }';
+                    const DSTY = '--popup-border-radius: 28px; --primary-text-color: #fff; --secondary-text-color: #cfd8dc;';
+                    const DDLG = ':host { --ha-dialog-surface-background: rgba(38,40,46,.96); --ha-card-background: transparent; --mdc-theme-surface: rgba(38,40,46,.96); --popup-background-color: rgba(38,40,46,.96); --primary-text-color: #fff; --secondary-text-color: #cfd8dc; --ha-dialog-scrim-backdrop-filter: blur(8px); color: #fff; } .mdc-dialog__surface, .mdc-dialog .mdc-dialog__surface { background-color: rgba(38,40,46,.96) !important; }';
+
+                    const E = window.__calE = window.__calE || {};
+                    E.hass = hass;
+
+                    E.popup = (el, data) => el.dispatchEvent(new CustomEvent('ll-custom', {bubbles: true, composed: true, detail: {browser_mod: {service: 'browser_mod.popup', data: Object.assign({tag: 'dettaglio', dismiss_icon: 'mdi:chevron-left'}, data)}}}));
+
+                    E.openDay = (el, iso, ci) => {
+                      const d = new Date(iso + 'T00:00:00');
+                      const l = dayEv(iso);
+                      const pill = 'font-size:16px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.12);cursor:pointer;white-space:nowrap';
+                      const rows = l.map((x, i) => {
+                        let btns;
+                        if (!x.uid) btns = '<div style="font-size:11px;opacity:.6">non modificabile</div>';
+                        else if (ci === i) btns = '<div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><span data-act="delok|' + i + '|' + iso + '" style="font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;background:#c62828;color:#fff;cursor:pointer;white-space:nowrap">Sì, elimina</span><span data-act="day|' + iso + '" style="font-size:13px;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.14);cursor:pointer">No</span></div>';
+                        else btns = '<div style="display:flex;gap:8px"><span data-act="edit|' + i + '|' + iso + '" style="' + pill + '">✏️</span><span data-act="del|' + i + '|' + iso + '" style="' + pill + '">🗑️</span></div>';
+                        return '<div style="display:flex;gap:10px;align-items:center;padding:11px 12px;margin-bottom:8px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,152,0,' + (ci === i ? '.8' : '.22') + ')"><div style="flex:1;min-width:0"><div style="font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + esc(x.t) + '</div><div style="font-size:12px;opacity:.7;margin-top:2px">' + (x.ad ? 'Tutto il giorno' : hm(x.s) + ' – ' + hm(x.e)) + (x.loc ? ' · ' + esc(x.loc) : '') + '</div></div>' + btns + '</div>';
+                      }).join('') || '<div style="padding:14px;border-radius:16px;background:rgba(255,255,255,.05);opacity:.8;margin-bottom:8px">Nessun promemoria in questo giorno.</div>';
+                      const html = '<div>' + rows + '<div data-act="add|' + iso + '" style="margin-top:10px;text-align:center;font-size:14px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#ffb74d,#f57c00);border-radius:999px;padding:12px 16px;box-shadow:0 0 16px rgba(255,152,0,.5);cursor:pointer">＋ Aggiungi promemoria</div></div>';
+                      E.popup(el, {
+                        title: cap(d.toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'})),
+                        size: 'normal',
+                        dismissable: true,
+                        style: DSTY,
+                        card_mod: {style: {'ha-dialog$': DDLG}},
+                        content: {type: 'custom:button-card', show_icon: false, show_name: false, show_state: false, show_label: false, tap_action: {action: 'none'}, styles: {card: [{background: 'linear-gradient(160deg, rgba(255,152,0,.10), rgba(255,255,255,.03) 55%)'}, {border: '1px solid rgba(255,152,0,.26)'}, {'border-radius': '26px'}, {padding: '16px'}, {color: '#fff'}], grid: [{'grid-template-areas': '"body"'}], custom_fields: {body: [{'justify-self': 'stretch'}, {'text-align': 'left'}]}}, custom_fields: {body: html}}
+                      });
+                    };
+
+                    E.openForm = (el, iso, idx) => {
+                      const x = idx >= 0 ? dayEv(iso)[idx] : null;
+                      const dur = x && !x.ad ? Math.max(5, Math.round((x.e - x.s) / 60000)) : 60;
+                      const opts = [15, 30, 60, 90, 120, 180];
+                      if (opts.indexOf(dur) < 0) { opts.push(dur); opts.sort((a, b) => a - b); }
+                      const tags = x ? (x.desc.match(/\[avvisa:(\d+)\]/g) || []).map(s => s.replace(/\D/g, '')).filter(v => ['60', '1440', '2880'].indexOf(v) >= 0) : ['60'];
+                      const note = x ? x.desc.replace(/\[avvisa:\d+\]/g, '').trim() : '';
+                      const dd = x ? isoOf(x.s) : iso;
+                      const dl = new Date(dd + 'T00:00:00').toLocaleDateString('it-IT', {weekday: 'long', day: 'numeric', month: 'long'});
+                      const clr = {service: 'browser_mod.javascript', data: {code: 'window.__calPend = null;'}};
+                      if (x) { window.__calPend = {uid: x.uid, rid: x.rid, snap: (window.__calEv ? window.__calEv.list : []).map(z => z.uid).filter(Boolean), t: Date.now()}; } else { window.__calPend = null; }
+                      const data = {
+                        title: x ? '✏️ Modifica promemoria' : '🔔 Nuovo promemoria · ' + cap(dl),
+                        size: 'normal',
+                        dismissable: true,
+                        left_button: 'Annulla',
+                        right_button: x ? 'Salva modifica' : 'Salva promemoria',
+                        right_button_action: {service: 'script.crea_promemoria'},
+                        style: FSTY,
+                        card_mod: {style: {'ha-dialog$': FDLG}},
+                        content: [
+                          {name: 'titolo', label: 'Titolo', required: true, default: x ? x.t : '', selector: {text: {}}},
+                          {name: 'data', label: 'Data', required: true, default: dd, selector: {date: {}}},
+                          {name: 'ora', label: 'Ora', default: x && !x.ad ? pad(x.s.getHours()) + ':' + pad(x.s.getMinutes()) + ':00' : '09:00:00', selector: {time: {}}},
+                          {name: 'durata', label: 'Durata', default: String(dur), selector: {select: {options: opts.map(m => ({value: String(m), label: m + ' minuti'}))}}},
+                          {name: 'tutto_il_giorno', label: 'Tutto il giorno', default: x ? x.ad : false, selector: {boolean: {}}},
+                          {name: 'anticipo', label: 'Avvisami', default: tags, selector: {select: {multiple: true, options: [{value: '60', label: '1 ora prima'}, {value: '1440', label: '1 giorno prima'}, {value: '2880', label: '2 giorni prima'}]}}},
+                          {name: 'luogo', label: 'Luogo (facoltativo)', default: x ? x.loc : '', selector: {text: {}}},
+                          {name: 'note', label: 'Note (facoltative)', default: note, selector: {text: {multiline: true}}}
+                        ]
+                      };
+                      if (x) { data.left_button_action = clr; data.dismiss_action = clr; }
+                      E.popup(el, data);
+                    };
+
+                    E.del = async (el, iso, i) => {
+                      const x = dayEv(iso)[i];
+                      if (!x || !x.uid) return;
+                      try {
+                        const q = {type: 'calendar/event/delete', entity_id: ENT, uid: x.uid};
+                        if (x.rid) q.recurrence_id = x.rid;
+                        await E.hass.callWS(q);
+                        if (window.__calEv) window.__calEv.list = window.__calEv.list.filter(z => z.uid !== x.uid);
+                        E.hass.callService('counter', 'increment', {entity_id: 'counter.calendario_refresh'});
+                        E.openDay(el, iso, -1);
+                      } catch (e) { alert('Impossibile eliminare: ' + (e && e.message ? e.message : JSON.stringify(e))); }
+                    };
+
+                    E.act = el => {
+                      const p = String(el.getAttribute('data-act')).split('|');
+                      try {
+                        if (p[0] === 'day') E.openDay(el, p[1], -1);
+                        else if (p[0] === 'add') E.openForm(el, p[1], -1);
+                        else if (p[0] === 'edit') E.openForm(el, p[2], parseInt(p[1]));
+                        else if (p[0] === 'del') E.openDay(el, p[2], parseInt(p[1]));
+                        else if (p[0] === 'delok') E.del(el, p[2], parseInt(p[1]));
+                      } catch (e) { alert('Errore calendario: ' + e.message); }
+                    };
+
+                    if (window.__calH) window.removeEventListener('click', window.__calH, true);
+                    window.__calH = ev => {
+                      try {
+                        const x = ev.clientX, y = ev.clientY;
+                        const tp = ev.composedPath ? ev.composedPath() : [];
+                        const top = dlgOf(tp[0]);
+                        let best = null, ba = 1e12;
+                        deepAll('[data-act]').forEach(el => { if (dlgOf(el) !== top) return; const r = el.getBoundingClientRect(); if (r.width > 0 && r.height > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom) { const ar = r.width * r.height; if (ar < ba) { ba = ar; best = el; } } });
+                        if (best && window.__calE) window.__calE.act(best);
+                      } catch (e) { }
+                    };
+                    window.addEventListener('click', window.__calH, true);
+
+                    if (!window.__calPoll) window.__calPoll = setInterval(async () => {
+                      const Eg = window.__calE, pd = window.__calPend;
+                      if (!Eg || !pd) return;
+                      if (Date.now() - pd.t > 900000) { window.__calPend = null; return; }
+                      try {
+                        const n = new Date();
+                        const a = new Date(n.getFullYear(), n.getMonth(), 1), b = new Date(n.getFullYear(), n.getMonth(), 71);
+                        const r = await Eg.hass.callApi('GET', 'calendars/' + ENT + '?start=' + encodeURIComponent(a.toISOString()) + '&end=' + encodeURIComponent(b.toISOString()));
+                        const ids = (Array.isArray(r) ? r : []).map(z => z.uid).filter(Boolean);
+                        if (ids.some(u => pd.snap.indexOf(u) < 0)) {
+                          window.__calPend = null;
+                          const q = {type: 'calendar/event/delete', entity_id: ENT, uid: pd.uid};
+                          if (pd.rid) q.recurrence_id = pd.rid;
+                          await Eg.hass.callWS(q);
+                          if (window.__calEv) window.__calEv.t = 0;
+                          Eg.hass.callService('counter', 'increment', {entity_id: 'counter.calendario_refresh'});
+                        }
+                      } catch (e) { }
+                    }, 3000);
+
+                    const n0 = new Date();
+                    const C0 = window.__calEv;
+                    if ((!C0 || C0.cnt !== cnt.state || Date.now() - C0.t > 10000) && !window.__calBusy) {
+                      window.__calBusy = true;
+                      const a0 = new Date(n0.getFullYear(), n0.getMonth(), 1), b0 = new Date(n0.getFullYear(), n0.getMonth(), 71);
+                      hass.callApi('GET', 'calendars/' + ENT + '?start=' + encodeURIComponent(a0.toISOString()) + '&end=' + encodeURIComponent(b0.toISOString())).then(r => {
+                        window.__calEv = {list: Array.isArray(r) ? r : [], t: Date.now(), cnt: String((parseInt(cnt.state) || 0) + 1)};
+                        window.__calBusy = false;
+                        hass.callService('counter', 'increment', {entity_id: 'counter.calendario_refresh'});
+                      }).catch(() => { window.__calEv = {list: [], t: Date.now(), cnt: cnt.state}; window.__calBusy = false; });
+                    }
+                    const loading = !window.__calEv;
+                    const now = new Date();
+                    const ev = norm(window.__calEv ? window.__calEv.list : []);
+                    const Y = now.getFullYear(), M = now.getMonth(), T = now.getDate(), N = new Date(Y, M + 1, 0).getDate();
+                    const iso = d => isoOf(new Date(Y, M, d));
+                    const onDay = d => { const a = new Date(Y, M, d), b = new Date(Y, M, d + 1); return ev.filter(x => x.s < b && x.e > a).length; };
+                    const monthCount = ev.filter(x => x.s < new Date(Y, M + 1, 1) && x.e > new Date(Y, M, 1)).length;
+                    const left = x => { if (x.s <= now && x.e > now) return 'In corso'; const m = Math.round((x.s - now) / 60000); if (m < 60) return 'tra ' + Math.max(m, 1) + ' min'; const dd = Math.round((sod(x.s) - sod(now)) / 86400000); if (dd === 0) return 'tra ' + Math.round(m / 60) + ' h'; return dd === 1 ? 'domani' : 'tra ' + dd + ' g'; };
+
+                    const cx = 150, cy = 150, R = 128;
+                    let dots = '', nums = '';
+                    for (let d = 1; d <= N; d++) {
+                      const ang = -Math.PI / 2 + (d - 1) / N * 2 * Math.PI;
+                      const x = cx + R * Math.cos(ang), y = cy + R * Math.sin(ang);
+                      const c = onDay(d);
+                      if (d === T) {
+                        dots += `<circle cx="${x}" cy="${y}" r="9" fill="url(#calgT)" filter="url(#calglow)"/><circle cx="${x}" cy="${y}" r="9" fill="none" stroke="#ffd180" stroke-width="2"><animate attributeName="r" values="9;18;9" dur="2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0;.9" dur="2.4s" repeatCount="indefinite"/></circle>`;
+                      } else if (c > 0) {
+                        dots += `<circle cx="${x}" cy="${y}" r="${5 + Math.min(c, 3)}" fill="url(#calgE)" filter="url(#calglow)" opacity="${d < T ? 0.55 : 1}"/>`;
+                      } else {
+                        dots += `<circle cx="${x}" cy="${y}" r="3" fill="rgba(255,255,255,${d < T ? 0.12 : 0.3})"/>`;
+                      }
+                      dots += `<circle data-act="day|${iso(d)}" cx="${x}" cy="${y}" r="13" fill="transparent" style="cursor:pointer"/>`;
+                      if (d === 1 || d % 5 === 0 || d === N) {
+                        const nx = cx + (R - 19) * Math.cos(ang), ny = cy + (R - 19) * Math.sin(ang) + 3;
+                        nums += `<text x="${nx}" y="${ny}" text-anchor="middle" font-size="9" fill="rgba(255,255,255,${d === T ? 0.95 : 0.4})" pointer-events="none">${d}</text>`;
+                      }
+                    }
+                    const r2 = 100, C2 = 2 * Math.PI * r2;
+                    const prog = Math.min(1, ((T - 1) + now.getHours() / 24) / N);
+                    const up = ev.filter(x => x.e > now).slice(0, 5);
+                    const rows = up.map((x, i) => `<div data-act="day|${isoOf(x.s)}" style="cursor:pointer;display:flex;gap:12px;align-items:center;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(255,152,0,.2);animation:calRow .55s ease ${i * 0.09}s backwards">
+                        <div style="min-width:46px;text-align:center;border-radius:12px;padding:6px 4px;background:linear-gradient(160deg,rgba(255,183,77,.30),rgba(245,124,0,.14))"><b style="font-size:20px;line-height:1">${x.s.getDate()}</b><div style="font-size:9px;letter-spacing:.12em;text-transform:uppercase;opacity:.75">${x.s.toLocaleDateString('it-IT', {month: 'short'}).replace('.', '')}</div></div>
+                        <div style="flex:1;min-width:0"><div style="font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(x.t)}</div><div style="font-size:12px;opacity:.65;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${x.ad ? 'Tutto il giorno' : hm(x.s) + ' – ' + hm(x.e)}${x.loc ? ' · ' + esc(x.loc) : ''}</div></div>
+                        <div style="font-size:11px;font-weight:700;color:#1a1200;background:linear-gradient(135deg,#ffb74d,#f57c00);border-radius:999px;padding:3px 10px;white-space:nowrap">${left(x)}</div>
+                      </div>`).join('');
+                    const empty = `<div style="padding:16px;border-radius:16px;background:rgba(255,255,255,.05);opacity:.8">${loading ? 'Caricamento eventi…' : 'Nessun evento in arrivo.'}</div>`;
+
+                    return `<style>
+                      @keyframes calRow { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+                      @keyframes calGlowNum { 0%,100% { filter: drop-shadow(0 0 8px rgba(255,152,0,.45)); } 50% { filter: drop-shadow(0 0 20px rgba(255,152,0,.95)); } }
+                    </style>
+                    <div style="display:flex;flex-wrap:wrap;gap:22px;align-items:center;justify-content:center">
+                      <div style="width:300px;max-width:100%;flex:none">
+                        <svg viewBox="0 0 300 300" width="100%" style="display:block">
+                          <defs>
+                            <linearGradient id="calgT" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd180"/><stop offset="1" stop-color="#f57c00"/></linearGradient>
+                            <linearGradient id="calgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb74d"/><stop offset="1" stop-color="#ef6c00"/></linearGradient>
+                            <linearGradient id="calgP" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fde68a"/><stop offset=".5" stop-color="#f59e0b"/><stop offset="1" stop-color="#ea580c"/></linearGradient>
+                            <linearGradient id="calgN" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd180"/><stop offset="1" stop-color="#ff9800"/></linearGradient>
+                            <filter id="calglow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                          </defs>
+                          <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="7"/>
+                          <circle cx="${cx}" cy="${cy}" r="${r2}" fill="none" stroke="url(#calgP)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C2 * prog} ${C2}" transform="rotate(-90 ${cx} ${cy})" filter="url(#calglow)"><animate attributeName="stroke-dasharray" from="0 ${C2}" to="${C2 * prog} ${C2}" dur="1.5s" fill="freeze"/></circle>
+                          <circle cx="${cx}" cy="${cy}" r="84" fill="none" stroke="rgba(255,152,0,.35)" stroke-width="1" stroke-dasharray="2 8"><animateTransform attributeName="transform" type="rotate" from="0 ${cx} ${cy}" to="360 ${cx} ${cy}" dur="70s" repeatCount="indefinite"/></circle>
+                          <circle cx="${cx}" cy="${cy}" r="70" fill="rgba(255,255,255,.03)" stroke="rgba(255,255,255,.07)"/>
+                          ${dots}${nums}
+                          <text x="${cx}" y="${cy - 28}" text-anchor="middle" font-size="12" letter-spacing="2" fill="rgba(255,255,255,.7)" pointer-events="none">${cap(now.toLocaleDateString('it-IT', {weekday: 'long'})).toUpperCase()}</text>
+                          <text x="${cx}" y="${cy + 24}" text-anchor="middle" font-size="62" font-weight="800" fill="url(#calgN)" style="animation:calGlowNum 4s ease-in-out infinite" pointer-events="none">${T}</text>
+                          <text x="${cx}" y="${cy + 44}" text-anchor="middle" font-size="12" fill="rgba(255,255,255,.75)" pointer-events="none">${cap(now.toLocaleDateString('it-IT', {month: 'long', year: 'numeric'}))}</text>
+                          <text x="${cx}" y="${cy + 60}" text-anchor="middle" font-size="10" fill="#ffb74d" pointer-events="none">${monthCount} ${monthCount === 1 ? 'evento' : 'eventi'} nel mese</text>
+                          <circle data-act="day|${iso(T)}" cx="${cx}" cy="${cy}" r="66" fill="transparent" style="cursor:pointer"/>
+                        </svg>
+                      </div>
+                      <div style="flex:1;min-width:260px">
+                        <div style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.6;margin-bottom:10px">Prossimi eventi</div>
+                        <div style="display:flex;flex-direction:column;gap:8px">${rows || empty}</div>
+                        <div style="font-size:11px;opacity:.5;margin-top:12px">Tocca un giorno sul quadrante per i dettagli</div>
+                      </div>
+                    </div>`;
+                  } catch (e) {
+                    return '<div style="padding:16px;color:#ffb74d;font-size:14px"><b>Errore nel calendario:</b><br>' + String(e && e.message) + '</div>';
+                  }
+                ]]]
+card_mod:
+  style:
+    mushroom-shape-icon$: >
+      .shape {
+        {% set on = is_state('calendar.calendario', 'on') %}
+        {% set rgb = '255,152,0' %}
+        {% set spd = 4 if on else 12 %}
+        {% set active = on %}
+        --icon-color: rgb({{ rgb }});
+        background: rgba({{ rgb }}, .16) !important;
+        box-shadow: 0 0 14px rgba({{ rgb }}, .55) !important;
+        {% if active %}animation: gl {{ spd }}s ease-in-out infinite;{% endif %}
+      }
+
+      @keyframes gl { 0%, 100% { transform: scale(1); } 50% { transform:
+      scale(1.1); } }
+    .: |
+      {% set on = is_state('calendar.calendario', 'on') %}
+      {% set rgb = '255,152,0' %}
+      mushroom-shape-icon { --icon-size: 46px; }
+      ha-card {
+        position: relative;
+        overflow: hidden;
+        background: rgba(255,255,255,.07);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba({{ rgb }}, .5);
+        border-radius: 30px;
+        animation: neon 3.5s ease-in-out infinite;
+        --card-primary-font-size: 1.1rem;
+        --card-secondary-font-size: .78rem;
+      }
+      ha-card::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -60%;
+        width: 40%;
+        height: 100%;
+        background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+        transform: skewX(-20deg);
+        animation: sheen 6s ease-in-out infinite;
+        pointer-events: none;
+      }
+      @keyframes sheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+      @keyframes neon {
+        0%, 100% { box-shadow: 0 0 6px rgba({{ rgb }}, .25), inset 0 0 8px rgba({{ rgb }}, .08); }
+        50% { box-shadow: 0 0 20px rgba({{ rgb }}, .6), inset 0 0 14px rgba({{ rgb }}, .18); }
+      }
+
