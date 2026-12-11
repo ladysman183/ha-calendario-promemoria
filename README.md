@@ -8,6 +8,26 @@
 
 ---
 
+## 📸 Anteprima
+
+> Le immagini usano eventi di esempio.
+
+### 📌 Bacheca di sughero
+| La card | Il popup del mese | Il giorno |
+|:---:|:---:|:---:|
+| <img src="./img/bacheca-card.png" width="260"> | <img src="./img/bacheca-popup.png" width="260"> | <img src="./img/bacheca-giorno.png" width="260"> |
+
+### 🕒 Quadrante (A)
+<img src="./img/quadrante-popup.png" width="640">
+
+### 📋 Agenda (B)
+<img src="./img/agenda-popup.png" width="360">
+
+### 🔥 Griglia mensile (C)
+<img src="./img/griglia-popup.png" width="640">
+
+---
+
 ## ✨ Le 4 card
 
 | File | Stile | Come si presenta |
