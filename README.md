@@ -1,5 +1,7 @@
 # 📆 Calendario e Promemoria interattivo per Home Assistant
 
+<p align="center"><img src="calendario.gif" width="520" alt="Calendario animato per Home Assistant"></p>
+
 **Un calendario da toccare, non solo da guardare.** Quattro card per la dashboard di Home Assistant: tocchi la card e si apre un popup con il mese, tocchi un giorno e vedi gli eventi, da lì **aggiungi, modifichi ed elimini** senza uscire. Puoi farti avvisare su **Telegram** 1 ora, 1 giorno o 2 giorni prima.
 
 ![Home Assistant](https://img.shields.io/badge/Home%20Assistant-2024.8%2B-41BDF5?logo=homeassistant&logoColor=white)
