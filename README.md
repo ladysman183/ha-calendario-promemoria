@@ -120,6 +120,7 @@ Il calendario locale non permette di modificare un evento da questo tipo di popu
 - 🗑️ [Card raccolta differenziata](https://github.com/ladysman183/ha-card-spazzatura)
 - ⏰ [Ulanzi TC001 / AWTRIX NG + Home Assistant](https://github.com/ladysman183/ulanzi-awtrix-ng-home-assistant)
 - 💧 [Contatore acqua smart](https://github.com/ladysman183/contatore-acqua-smart)
+- 🌡️ [Card temperature di casa](https://github.com/ladysman183/ha-card-temperature)
 
 ---
 
