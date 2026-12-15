@@ -121,6 +121,7 @@ Il calendario locale non permette di modificare un evento da questo tipo di popu
 - ⏰ [Ulanzi TC001 / AWTRIX NG + Home Assistant](https://github.com/ladysman183/ulanzi-awtrix-ng-home-assistant)
 - 💧 [Contatore acqua smart](https://github.com/ladysman183/contatore-acqua-smart)
 - 🌡️ [Card temperature di casa](https://github.com/ladysman183/ha-card-temperature)
+- 📬 [Cassetta della posta smart](https://github.com/ladysman183/ha-card-posta)
 
 ---
 
